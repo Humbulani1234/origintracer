@@ -951,7 +951,8 @@ _default_assessor_without_hypotheses = (
 @lru_cache(maxsize=32)
 @no_type_check
 def _planner_for_tools(tool_names: tuple[str, ...]) -> Any:
-    """Bind available tool names into the plan schema where the provider allows.
+    """
+    Bind available tool names into the plan schema where the provider allows.
 
     Tool-name enums constrain the planner to tools available for this run.
     Gemini can reject the repeated nested enums as an overly complex schema, so
