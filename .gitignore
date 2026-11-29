@@ -63,5 +63,9 @@ build/
 .cache/
 # Django application-only probes and rules stay out of the core repository.
 # Core implementations under origintracer/ remain tracked.
+agent/
 applications/django/probes/
 applications/django/rules/
+test_nginx.py
+test_gunicorn.py
+test_uvicorn.py
