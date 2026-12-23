@@ -57,3 +57,6 @@ ignore = ["E501", "F401", "F821"]
 [tool.mypy]
 ignore_missing_imports = true
 files = ["src/origintracer_agent/"]
+
+[tool.setuptools.package-data]
+origintracer_agent = ["skills/*.md", "skills/tools/*.md"]

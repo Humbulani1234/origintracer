@@ -29,6 +29,7 @@ from origintracer_agent.backend import (
 from origintracer_agent.backend import (
     get_worker_snapshot as fetch_worker_snapshot,
 )
+from origintracer_agent.skills import load_skill_section
 
 
 def origintracer_tool(function: Any) -> Any:
@@ -996,11 +997,10 @@ class ToolProfile:
         Short capability name exposed in the planner's catalog.
     terms : tuple[str, ...]
         Request phrases used to rank this tool in the compact catalog.
-    assessment_guidance : str
-        Interpretation guidance added to the assessor prompt when this tool
-        contributed evidence.
-    research_guidance : str
-        Argument-selection guidance added when this tool is planned.
+    assessment_skill : str | None
+        Markdown skill key for evidence interpretation, when needed.
+    research_skill : str | None
+        Markdown skill key for selecting this tool's arguments.
     requires_selected_worker : bool
         Whether the tool is available only after a worker has been selected.
     """
@@ -1008,8 +1008,8 @@ class ToolProfile:
     tool: Any
     capability: str
     terms: tuple[str, ...]
-    assessment_guidance: str = ""
-    research_guidance: str = ""
+    assessment_skill: str | None = None
+    research_skill: str | None = None
     requires_selected_worker: bool = True
 
 
@@ -1027,25 +1027,8 @@ READ_ONLY_TOOL_PROFILES = (
             "all processes",
             "worker fleet overview",
         ),
-        assessment_guidance=(
-            "get_live_workers_overview reports independently scoped stored "
-            "status, snapshot, graph, and causal-rule data for each process "
-            "with a fresh uploader heartbeat. "
-            "Report worker IDs accurately, identify graph truncation, and "
-            "treat rules and topology as patterns rather than proof of risk "
-            "impact or root cause. Distinguish an empty result from an error. "
-            "Keep every status, graph, and rule value attached to its PID; "
-            "never copy fields between workers. A node label alone does not "
-            "establish a semantic pattern such as N+1. Do not multiply an "
-            "average duration by a call count or infer per-user impact."
-        ),
-        research_guidance=(
-            "Use get_live_workers_overview when the plan requests all "
-            "recently reporting workers. Its trusted backend inventory "
-            "selects process instances with fresh runtime heartbeats, then "
-            "the tool inspects each returned worker. Do not pass a PID or "
-            "make separate selected-worker reads for this all-worker scope."
-        ),
+        assessment_skill="get_live_workers_overview",
+        research_skill="get_live_workers_overview",
         requires_selected_worker=False,
     ),
     ToolProfile(
@@ -1120,12 +1103,7 @@ READ_ONLY_TOOL_PROFILES = (
             "call count",
             "frequent",
         ),
-        assessment_guidance=(
-            "get_worker_hotspots ranks graph nodes by call_count. Its "
-            "avg_duration_ms values are context only and do not determine "
-            "the ranking. High call frequency alone does not establish "
-            "request-level latency impact."
-        ),
+        assessment_skill="get_worker_hotspots",
     ),
     ToolProfile(
         get_worker_database_hotspots,
@@ -1144,14 +1122,7 @@ READ_ONLY_TOOL_PROFILES = (
             "query duration",
             "database hotspot",
         ),
-        assessment_guidance=(
-            "get_worker_database_hotspots ranks database nodes by "
-            "avg_duration_ms. total_duration_ms is aggregated across "
-            "call_count observations; it is not the ranking key or one "
-            "request's latency. Without a supplied baseline, do not label "
-            "a query absolutely slow. This ranking alone does not establish "
-            "request-level impact."
-        ),
+        assessment_skill="get_worker_database_hotspots",
     ),
     ToolProfile(
         get_worker_database_events,
@@ -1179,21 +1150,8 @@ READ_ONLY_TOOL_PROFILES = (
             "service latency",
             "component latency",
         ),
-        assessment_guidance=(
-            "get_worker_component_diagnostics reads aggregate latency rows "
-            "for caller-selected exact service labels and configured system "
-            "aliases, plus sampled events for selected services. It marks "
-            "outcome_services as outcome scope; other rows are component "
-            "scope. Shared trace IDs identify events to inspect, not proof "
-            "of causal contribution. Use get_worker_trace for a relevant "
-            "trace. Empty results do not prove a service is absent."
-        ),
-        research_guidance=(
-            "For service comparisons, pass exact service labels from the "
-            "selected worker's graph. Use `systems` only for configured "
-            "semantic aliases such as database. Mark a service as an outcome "
-            "only when the request identifies it as the affected operation."
-        ),
+        assessment_skill="get_worker_component_diagnostics",
+        research_skill="get_worker_component_diagnostics",
     ),
     ToolProfile(
         get_worker_events,
@@ -1205,15 +1163,7 @@ READ_ONLY_TOOL_PROFILES = (
             "event history",
             "loop ticks",
         ),
-        research_guidance=(
-            "For get_worker_events, `probe` is an exact event-probe filter "
-            "such as django.view.enter or request.exit. Do not pass a graph "
-            "node ID or operation name as `probe`. To check which recent "
-            "events relate to an operation, filter by its service only, leave "
-            "`probe` empty, and inspect returned event `name`, `probe`, and "
-            "trace ID fields. An empty filtered result only means that exact "
-            "filter matched nothing in the retained event set."
-        ),
+        research_skill="get_worker_events",
     ),
     ToolProfile(
         get_worker_trace,
@@ -1286,8 +1236,8 @@ def assessment_guidance_for_tools(
 ) -> list[str]:
     """Return evidence-interpretation guidance for observed tools.
 
-    Guidance lives beside each tool profile, so it follows the evidence
-    actually gathered without request-keyword or tool-pair checks in the graph.
+    Markdown guidance is loaded by tool key, so it follows the evidence
+    actually gathered without prompt text embedded in the graph code.
 
     Parameters
     ----------
@@ -1300,10 +1250,12 @@ def assessment_guidance_for_tools(
         Non-empty interpretation guidance for the observed tools.
     """
     return [
-        profile.assessment_guidance
+        load_skill_section(
+            profile.assessment_skill, "assessment"
+        )
         for profile in READ_ONLY_TOOL_PROFILES
         if profile.tool.name in tool_names
-        and profile.assessment_guidance
+        and profile.assessment_skill
     ]
 
 
@@ -1323,10 +1275,10 @@ def research_guidance_for_tools(
         Non-empty research guidance for the planned tools.
     """
     return [
-        profile.research_guidance
+        load_skill_section(profile.research_skill, "research")
         for profile in READ_ONLY_TOOL_PROFILES
         if profile.tool.name in tool_names
-        and profile.research_guidance
+        and profile.research_skill
     ]
 
 
