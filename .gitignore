@@ -53,6 +53,7 @@ applications/langgraph/.env.example
 
 # dependencies
 node_modules/
+frontend/LLM_AND_TOOL_CONTENT.md
 
 # build output
 dist/
