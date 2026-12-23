@@ -64,6 +64,16 @@ build/
 # Django application-only probes and rules stay out of the core repository.
 # Core implementations under origintracer/ remain tracked.
 agent/
+# The OriginTracer agent skills are runtime resources for tracked agent code.
+!agent/
+agent/*
+!agent/src/
+agent/src/*
+!agent/src/origintracer_agent/
+agent/src/origintracer_agent/*
+!agent/src/origintracer_agent/skills.py
+!agent/src/origintracer_agent/skills/
+!agent/src/origintracer_agent/skills/**
 applications/django/probes/
 applications/django/rules/
 test_nginx.py
