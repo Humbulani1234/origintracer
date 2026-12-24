@@ -1,7 +1,7 @@
 ---
 name: get-worker-component-diagnostics
+description: Use for latency and component comparisons on a selected worker.
 tool: get_worker_component_diagnostics
-description: Conditional research or evidence-interpretation guidance for this tool.
 ---
 
 # Get Worker Component Diagnostics

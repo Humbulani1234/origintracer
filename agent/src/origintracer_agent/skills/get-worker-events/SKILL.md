@@ -1,7 +1,7 @@
 ---
 name: get-worker-events
+description: Use when selecting and interpreting retained worker events.
 tool: get_worker_events
-description: Conditional research or evidence-interpretation guidance for this tool.
 ---
 
 # Get Worker Events

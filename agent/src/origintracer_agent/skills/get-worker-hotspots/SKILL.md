@@ -1,7 +1,7 @@
 ---
 name: get-worker-hotspots
+description: Use when interpreting graph node call-frequency rankings.
 tool: get_worker_hotspots
-description: Conditional research or evidence-interpretation guidance for this tool.
 ---
 
 # Get Worker Hotspots

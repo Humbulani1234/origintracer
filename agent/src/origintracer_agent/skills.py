@@ -14,18 +14,31 @@ def load_skill_section(skill_name: str, section: str) -> str:
         raise ValueError(
             "Skill names must be simple resource names."
         )
+    skill_directory = _skill_directory(skill_name)
     resource = files("origintracer_agent").joinpath(
-        "skills", f"{skill_name}.md"
+        "skills", skill_directory, "SKILL.md"
     )
     content = resource.read_text(encoding="utf-8")
     return _read_section(content, skill_name, section)
+
+
+def _skill_directory(skill_name: str) -> str:
+    """Resolve stable graph/tool aliases to a standard skill directory."""
+    stage_aliases = {
+        "assessment": "origintracer-assessment",
+        "interaction": "origintracer-interaction",
+        "planning": "origintracer-planning",
+        "research": "origintracer-research",
+    }
+    return stage_aliases.get(
+        skill_name, skill_name.replace("_", "-")
+    )
 
 
 def _read_section(
     content: str, skill_name: str, section: str
 ) -> str:
     """Return a Markdown section marked with the skill-section convention."""
-
     heading = f"## skill-section: {section}"
     lines = content.splitlines()
     try:

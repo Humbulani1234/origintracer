@@ -1,7 +1,7 @@
 ---
 name: get-worker-database-hotspots
+description: Use when interpreting database query hotspot rankings.
 tool: get_worker_database_hotspots
-description: Conditional research or evidence-interpretation guidance for this tool.
 ---
 
 # Get Worker Database Hotspots

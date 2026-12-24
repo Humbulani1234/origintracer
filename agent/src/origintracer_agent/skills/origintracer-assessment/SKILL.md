@@ -1,6 +1,6 @@
 ---
 name: origintracer-assessment
-description: Instructions for the OriginTracer assessment stage.
+description: Use when assessing investigation evidence and drafting the evidence-grounded result.
 ---
 
 # Assessment

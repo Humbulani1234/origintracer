@@ -1,6 +1,6 @@
 ---
 name: origintracer-planning
-description: Instructions for the OriginTracer planning stage.
+description: Use when selecting investigation scope, deliverables, hypotheses, and read-only tools.
 ---
 
 # Planning
