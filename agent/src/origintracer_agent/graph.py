@@ -38,6 +38,9 @@ from origintracer_agent.config import (
     configured_chat_model,
     model_name,
 )
+from origintracer_agent.conversation_context import (
+    recent_conversation_context,
+)
 from origintracer_agent.docs import retrieve_documentation
 from origintracer_agent.investigation import (
     ActionIntent,
@@ -674,40 +677,10 @@ def _latest_human_message(
 def _recent_classifier_context(
     messages: Sequence[BaseMessage], latest: HumanMessage
 ) -> list[dict[str, str]]:
-    """Return a short, text-only user and assistant context for routing.
-
-    Parameters
-    ----------
-    messages : Sequence[BaseMessage]
-        Checkpointed conversation messages.
-    latest : HumanMessage
-        The request being classified; excluded from the returned context.
-
-    Returns
-    -------
-    list[dict[str, str]]
-        Up to four preceding user or assistant messages, with long messages
-        clipped to keep classifier input bounded.
-    """
-    context: list[dict[str, str]] = []
-    for message in messages:
-        if message is latest:
-            break
-        if not isinstance(message, (HumanMessage, AIMessage)):
-            continue
-        if isinstance(message, AIMessage) and message.tool_calls:
-            continue
-        text = _message_text(message)
-        if text:
-            role = (
-                "user"
-                if isinstance(message, HumanMessage)
-                else "assistant"
-            )
-            context.append(
-                {"role": role, "content": text[-1200:]}
-            )
-    return context[-4:]
+    """Keep classifier history bounded while retaining older user context."""
+    return recent_conversation_context(
+        messages, exclude_message=latest
+    )
 
 
 def _latest_investigation_question(
@@ -2324,19 +2297,16 @@ async def answer_general_chat(
         State update containing the assistant response and completed
         chat status.
     """
-    conversation: list[BaseMessage] = []
-    for message in state.get("messages", []):
-        if isinstance(message, HumanMessage):
-            conversation.append(
-                HumanMessage(content=_message_text(message))
-            )
-        elif (
-            isinstance(message, AIMessage)
-            and not message.tool_calls
-        ):
-            text = _message_text(message)
-            if text:
-                conversation.append(AIMessage(content=text))
+    conversation: list[BaseMessage] = [
+        (
+            HumanMessage(content=item["content"])
+            if item["role"] == "user"
+            else AIMessage(content=item["content"])
+        )
+        for item in recent_conversation_context(
+            state.get("messages", [])
+        )
+    ]
     latest_user_request = _latest_human_message(
         state.get("messages", [])
     )
@@ -2370,7 +2340,7 @@ async def answer_general_chat(
                 + runtime_clock
             )
         ),
-        *conversation[-10:],
+        *conversation,
     ]
     result = await model.agenerate([chat_messages])
     generation = (
@@ -2773,22 +2743,9 @@ async def plan_investigation(
     )
     context = {
         "current_request": request,
-        "conversation_context": [
-            {
-                "role": (
-                    "user"
-                    if isinstance(message, HumanMessage)
-                    else "assistant"
-                ),
-                "content": _message_text(message),
-            }
-            for message in state.get("messages", [])[-10:]
-            if isinstance(message, HumanMessage)
-            or (
-                isinstance(message, AIMessage)
-                and not message.tool_calls
-            )
-        ],
+        "conversation_context": recent_conversation_context(
+            state.get("messages", [])
+        ),
         "selected_worker": (
             {
                 "pid": caller_selected_pid,

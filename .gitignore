@@ -73,6 +73,7 @@ agent/src/*
 !agent/src/origintracer_agent/
 agent/src/origintracer_agent/*
 !agent/src/origintracer_agent/skills.py
+!agent/src/origintracer_agent/conversation_context.py
 !agent/src/origintracer_agent/skills/
 !agent/src/origintracer_agent/skills/**
 applications/django/probes/
