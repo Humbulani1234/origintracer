@@ -1,6 +1,6 @@
 ---
 name: origintracer-research
-description: Instructions for the OriginTracer research stage.
+description: Use when gathering evidence with planned OriginTracer read-only tools.
 ---
 
 # Research

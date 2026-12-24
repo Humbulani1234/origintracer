@@ -1,7 +1,7 @@
 ---
 name: get-live-workers-overview
+description: Use for read-only inspection of all recently reporting worker instances.
 tool: get_live_workers_overview
-description: Conditional research or evidence-interpretation guidance for this tool.
 ---
 
 # Get Live Workers Overview

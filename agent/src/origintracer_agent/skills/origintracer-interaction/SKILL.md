@@ -1,6 +1,6 @@
 ---
 name: origintracer-interaction
-description: Instructions for the OriginTracer interaction stage.
+description: Use for chat, out-of-scope replies, and extracting approved action requests.
 ---
 
 # Interaction

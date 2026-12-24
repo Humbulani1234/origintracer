@@ -59,4 +59,4 @@ ignore_missing_imports = true
 files = ["src/origintracer_agent/"]
 
 [tool.setuptools.package-data]
-origintracer_agent = ["skills/*.md", "skills/tools/*.md"]
+origintracer_agent = ["skills/README.md", "skills/*/SKILL.md"]

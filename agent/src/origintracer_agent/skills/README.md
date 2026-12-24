@@ -1,16 +1,14 @@
 # OriginTracer agent skills
 
-Markdown files in this directory contain model-facing instructions used by the
-OriginTracer investigation agent.
+Each skill lives in `skills/<skill-name>/SKILL.md` with concise YAML
+frontmatter (`name` and `description`). Tool skills may also declare the exact
+Python tool name in `tool`.
 
-- Stage files contain the main prompts and optional guidance sections. Python
-  decides which sections are included for a run.
-- The tools directory contains argument-selection and evidence-interpretation
-  guidance for individual read-only tools. Guidance is loaded only when a tool
-  is planned or returns evidence.
+Python keeps control of graph flow and progressive disclosure. The graph loads
+only the named section from stage skills, and tool profiles select tool
+guidance when relevant. The Markdown sections contain model-facing operating
+instructions; Python remains authoritative for state transitions, typed tool
+schemas, worker scoping, evidence validation, and action approval.
 
-Python remains authoritative for graph flow, state transitions, typed tool
-schemas, worker scoping, evidence validation, and action approval. Tool
-functions and their callable descriptions stay beside their implementations.
-Edit Markdown to change interpretation instructions; edit Python to change
-executable behavior or enforced boundaries.
+Keep activation descriptions short and specific so the skill list is easy to
+scan in GitHub. Add supporting files only when a skill needs them.
