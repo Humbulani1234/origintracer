@@ -81,3 +81,6 @@ applications/django/rules/
 test_nginx.py
 test_gunicorn.py
 test_uvicorn.py
+!agent/src/origintracer_agent/graph_support/
+!agent/src/origintracer_agent/graph_support/**
+agent/src/origintracer_agent/graph_support/**/__pycache__/
